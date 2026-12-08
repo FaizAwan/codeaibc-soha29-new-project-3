@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor - CareFlow CMS</title>
+<link rel="stylesheet" href="../css/stylex.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <span class="brand">🏥 CareFlow</span>
+    <div class="role">Doctor</div>
+    <nav id="nav"></nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><button class="btn btn-outline btn-sm menu-btn" id="menu-btn">☰</button> <h1 id="page-title" style="display:inline">Dashboard</h1></div>
+      <button class="btn btn-sm no-print" onclick="window.print()">🖨 Print Report</button>
+    </div>
+    <div class="report-head"><h2 id="print-head"></h2><p id="print-date"></p></div>
+
+    <section id="view-dashboard"><div class="stats" id="stats"></div></section>
+
+    <section id="view-appointments" hidden>
+      <div class="toolbar"><input id="q-appt" placeholder="Search appointments..." class="no-print"></div>
+      <div class="table-wrap" id="tbl-appt"></div>
+    </section>
+
+    <section id="view-history" hidden>
+      <div class="toolbar">
+        <input id="q-visit" placeholder="Search patient history..." class="no-print">
+        <button class="btn btn-sm" id="add-visit">+ Add Visit</button>
+      </div>
+      <div class="table-wrap" id="tbl-visit"></div>
+    </section>
+
+    <section id="view-rx" hidden>
+      <div class="toolbar">
+        <input id="q-rx" placeholder="Search prescriptions..." class="no-print">
+        <button class="btn btn-sm" id="add-rx">+ Write Prescription</button>
+      </div>
+      <div class="table-wrap" id="tbl-rx"></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="msg"></div>
+<script src="../js/db.js"></script><script src="../js/api.js"></script><script src="../js/services/auth.js"></script><script src="../js/services/clinic.js"></script><script src="../js/services/billing.js"></script><script src="../js/ui.js"></script>
+<script src="../js/app/doctor.js"></script>
+</body>
+</html>

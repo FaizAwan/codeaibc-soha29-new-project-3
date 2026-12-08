@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up - CareFlow CMS</title>
+<link rel="stylesheet" href="css/stylex.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="index.html">🏥 CareFlow CMS</a>
+    <div class="nav-actions"><a class="btn btn-outline btn-sm" href="login.html">Login</a></div>
+  </div>
+</header>
+<section class="container">
+  <div class="card form-card">
+    <h1 style="margin-bottom:6px">Create your clinic account</h1>
+    <p class="hint" style="margin-bottom:16px">Plan: Standard, PKR 6,000 / month. Pay after sign up to activate.</p>
+    <form id="signup-form">
+      <div class="form-group"><label>Clinic name</label><input name="clinic_name" required></div>
+      <div class="form-group"><label>Your full name</label><input name="name" required></div>
+      <div class="form-group"><label>Email</label><input name="email" type="email" required></div>
+      <div class="form-group"><label>Password (min 6 characters)</label><input name="password" type="password" minlength="6" required></div>
+      <div class="msg" id="signup-msg"></div>
+      <button class="btn btn-block" type="submit">Sign Up</button>
+    </form>
+    <p class="hint" style="margin-top:14px;text-align:center">Already registered? <a href="login.html">Login</a></p>
+  </div>
+</section>
+<script src="js/db.js"></script><script src="js/api.js"></script><script src="js/services/auth.js"></script><script src="js/services/clinic.js"></script><script src="js/services/billing.js"></script><script src="js/ui.js"></script><script src="js/pwa-shared.js"></script><script src="js/public.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription Required - CareFlow CMS</title>
+<link rel="stylesheet" href="../css/stylex.css">
+</head>
+<body>
+<section class="container">
+  <div class="card paywall">
+    <div class="icon" style="font-size:3rem">🔒</div>
+    <h1 style="margin:10px 0">Your clinic is locked</h1>
+    <p id="reason" class="hint" style="font-size:1rem;margin-bottom:16px">Subscription unpaid or expired.</p>
+    <h3 style="margin-bottom:10px">Renew for PKR 6,000 / month</h3>
+    <form id="pay-form">
+      <div class="form-group" style="text-align:left">
+        <label>Payment method</label>
+        <select name="method" id="method">
+          <option value="jazzcash">JazzCash</option>
+          <option value="easypaisa">EasyPaisa</option>
+          <option value="card">Card</option>
+          <option value="bank">Bank transfer (approved by super admin)</option>
+        </select>
+      </div>
+      <div class="form-group" id="ref-wrap" style="display:none;text-align:left">
+        <label>Bank transfer reference / receipt no.</label>
+        <input name="reference">
+      </div>
+      <div class="msg" id="pay-msg"></div>
+      <button class="btn btn-block" type="submit">Pay PKR 6,000</button>
+    </form>
+    <p style="margin-top:14px"><a href="#" id="logout">Logout</a></p>
+  </div>
+</section>
+<script src="../js/db.js"></script><script src="../js/api.js"></script><script src="../js/services/auth.js"></script><script src="../js/services/clinic.js"></script><script src="../js/services/billing.js"></script><script src="../js/ui.js"></script>
+<script>
+  const s = API.getSession();
+  if(!s){ location.href='../login.html'; }
+  const status = s ? DB.get('tenants', s.tenant_id) : null;
+  if(status){ document.getElementById('reason').textContent = SUB.subscriptionStatus(status).reason || 'Please pay to continue.'; }
+  document.getElementById('method').onchange = e => document.getElementById('ref-wrap').style.display = e.target.value==='bank' ? 'block' : 'none';
+  document.getElementById('pay-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    const m = document.getElementById('pay-msg');
+    const res = await http.post('/api/subscription/pay', data);
+    if(!res.ok){ UI.msg(m, res.error,'err'); return; }
+    UI.msg(m, res.data.message, 'ok');
+    if(res.data.status==='paid'){
+      // Re-login session becomes unblocked: go back to dashboard
+      setTimeout(()=> location.href = SUB.dashboardFor(s.role), 1200);
+    }
+  };
+  document.getElementById('logout').onclick = async (e) => { e.preventDefault(); API.clearSession(); location.href='../login.html'; };
+</script>
+</body>
+</html>
