@@ -1,76 +1,99 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="aurora">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Study &amp; Flashcard Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Animated layered backdrop -->
-  <div class="bg-layer" aria-hidden="true">
-    <div class="aurora-blob b1"></div>
-    <div class="aurora-blob b2"></div>
-    <div class="aurora-blob b3"></div>
-    <div class="tech-grid"></div>
-    <div class="particles" id="particles"></div>
+  <!-- Login modal: email only, plus guest mode -->
+  <div id="loginModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="mascot big" aria-hidden="true">🦉</div>
+      <h2>Welcome to Study Studio!</h2>
+      <p class="muted">Just your email. No password needed. Your progress is saved under it.</p>
+      <form id="loginForm">
+        <input id="loginEmail" type="email" placeholder="you@example.com" required autocomplete="email">
+        <button type="submit" class="btn-3d green wide">Continue</button>
+      </form>
+      <button id="btnGuest" class="btn-3d ghost wide" type="button">Try First as Guest</button>
+      <p id="loginError" class="feedback bad" hidden>Please enter a valid email address.</p>
+    </div>
   </div>
 
-  <header class="topbar glass">
+  <header class="topbar">
     <a href="../index.html" class="back">&larr; Toolkit</a>
-    <h1 class="gradient-title">Smart Study &amp; Flashcard Studio</h1>
+    <div class="brand">Study Studio</div>
     <div class="header-tools">
-      <button id="btnTheme" class="theme-pill" type="button" aria-label="Switch theme">
-        <span class="theme-dot"></span><span id="themeLabel">Midnight Aurora</span>
+      <div class="stat streak" title="Daily streak"><span>🔥</span><strong id="streakCount">0</strong></div>
+      <div class="stat xp" title="XP points"><span>⚡</span><strong id="xpCount">0</strong></div>
+      <button id="btnTheme" class="chip" type="button" aria-label="Toggle dark mode">
+        <span id="themeLabel">Dark mode</span>
       </button>
-      <div class="deck-select-wrap">
-        <select id="deckSelect" aria-label="Choose deck"></select>
+      <div id="accountBox" class="account">
+        <span id="accountEmail" class="email-badge">Guest</span>
+        <button id="btnSwitch" class="chip" type="button">Switch Account</button>
       </div>
     </div>
   </header>
 
+  <div class="step-wrap">
+    <div class="step-bar"><div id="stepFill" class="step-fill"></div></div>
+    <p id="stepLabel" class="step-label">Step 1 of 4: Build your deck</p>
+  </div>
+
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-view="builder" role="tab">Deck Builder</button>
-    <button class="tab" data-view="flip" role="tab">Flip Cards</button>
+    <button class="tab active" data-view="builder" role="tab">Build</button>
+    <button class="tab" data-view="flip" role="tab">Flip</button>
     <button class="tab" data-view="quiz" role="tab">Quiz</button>
-    <button class="tab" data-view="speed" role="tab">Speed Review</button>
+    <button class="tab" data-view="speed" role="tab">Speed</button>
   </nav>
 
   <main>
     <!-- Deck Builder -->
     <section id="view-builder" class="view active">
-      <div class="panel glass">
-        <h2>Create or import a deck</h2>
-        <div class="row">
-          <input id="deckName" type="text" placeholder="Deck name (e.g. Cell Biology)">
-          <button id="btnNewDeck" class="btn">New empty deck</button>
-          <button id="btnSample" class="btn secondary">Load sample deck</button>
-          <button id="btnDeleteDeck" class="btn danger">Delete deck</button>
+      <div class="card">
+        <div class="mascot-row">
+          <div class="mascot" id="mascot" aria-hidden="true">🦉</div>
+          <div>
+            <h2>Create or import a deck</h2>
+            <p class="muted">Paste your notes and we will turn them into cards for you.</p>
+          </div>
         </div>
-        <label for="notesInput">Paste messy notes (one card per line). Accepted: <code>Term - Definition</code>, <code>Question? Answer</code>, or <code>Term: Definition</code>.</label>
-        <textarea id="notesInput" rows="7" placeholder="Mitochondria - Powerhouse of the cell&#10;What is a variable? A named storage location&#10;Photosynthesis: Process plants use to make food from light"></textarea>
         <div class="row">
-          <button id="btnParse" class="btn">Auto-split into cards</button>
-          <button id="btnExport" class="btn secondary">Export Deck as JSON</button>
-          <label class="btn secondary file-btn">Import Deck
+          <select id="deckSelect" aria-label="Choose deck"></select>
+          <input id="deckName" type="text" placeholder="Deck name (e.g. Cell Biology)">
+        </div>
+        <div class="row">
+          <button id="btnNewDeck" class="btn-3d blue">New empty deck</button>
+          <button id="btnSample" class="btn-3d ghost">Load sample deck</button>
+          <button id="btnDeleteDeck" class="btn-3d red">Delete deck</button>
+        </div>
+        <label for="notesInput" class="label">Paste messy notes (one card per line). Accepted: <code>Term - Definition</code>, <code>Question? Answer</code>, or <code>Term: Definition</code>.</label>
+        <textarea id="notesInput" rows="6" placeholder="Mitochondria - Powerhouse of the cell&#10;What is a variable? A named storage location&#10;Photosynthesis: Process plants use to make food from light"></textarea>
+        <div class="row">
+          <button id="btnParse" class="btn-3d green">Auto-split into cards</button>
+          <button id="btnExport" class="btn-3d ghost">Export JSON</button>
+          <label class="btn-3d ghost file-btn">Import Deck
             <input id="importFile" type="file" accept="application/json,.json" hidden>
           </label>
         </div>
       </div>
 
-      <div class="panel glass">
+      <div class="card">
         <div class="row between">
           <h2>Cards <span id="cardCount" class="muted"></span></h2>
         </div>
-        <form id="cardForm" class="card-form">
+        <form id="cardForm" class="row">
           <input id="fTerm" type="text" placeholder="Front (term / question)" required>
           <input id="fDef" type="text" placeholder="Back (definition / answer)" required>
           <input id="fId" type="hidden">
-          <button type="submit" class="btn" id="btnSaveCard">Add card</button>
-          <button type="button" class="btn secondary" id="btnCancelEdit" hidden>Cancel</button>
+          <button type="submit" class="btn-3d green" id="btnSaveCard">Add card</button>
+          <button type="button" class="btn-3d ghost" id="btnCancelEdit" hidden>Cancel</button>
         </form>
         <ul id="cardList" class="card-list"></ul>
       </div>
@@ -78,41 +101,41 @@
 
     <!-- Flip cards -->
     <section id="view-flip" class="view">
-      <div class="panel glass center">
+      <div class="card center">
         <div class="stats">
-          <span>Known: <strong id="knownCount">0</strong></span>
-          <span>Still learning: <strong id="learningCount">0</strong></span>
-          <span>Remaining: <strong id="remainCount">0</strong></span>
+          <span>Known <strong id="knownCount">0</strong></span>
+          <span>Learning <strong id="learningCount">0</strong></span>
+          <span>Left <strong id="remainCount">0</strong></span>
         </div>
         <div class="flip-scene" id="flipScene">
           <div class="flip-card" id="flipCard">
-            <div class="face front"><span class="label">Front</span><p id="frontText"></p><small>Click to flip</small></div>
-            <div class="face back"><span class="label">Back</span><p id="backText"></p></div>
+            <div class="face front"><span class="label">Tap to flip</span><p id="frontText"></p></div>
+            <div class="face back"><span class="label">Answer</span><p id="backText"></p></div>
           </div>
         </div>
         <div class="row center-row">
-          <button id="btnLearning" class="btn danger">Still Learning</button>
-          <button id="btnKnow" class="btn success">Know It</button>
-          <button id="btnRestartFlip" class="btn secondary">Reset progress</button>
+          <button id="btnLearning" class="btn-3d red">Still learning</button>
+          <button id="btnKnow" class="btn-3d green">Know it</button>
+          <button id="btnRestartFlip" class="btn-3d ghost">Reset</button>
         </div>
-        <p id="flipDone" class="muted" hidden>Deck complete! Hit reset to go again, or review the "Still Learning" cards.</p>
-        <button id="btnReviewLearning" class="btn secondary" hidden>Review only "Still Learning" cards</button>
+        <p id="flipDone" class="muted" hidden>Deck complete! Nice work.</p>
+        <button id="btnReviewLearning" class="btn-3d blue" hidden>Review "Still learning" cards</button>
       </div>
     </section>
 
     <!-- Quiz -->
     <section id="view-quiz" class="view">
-      <div class="panel glass center">
+      <div class="card center">
         <div class="row between wide">
           <span id="quizProgress" class="muted"></span>
-          <span>Score: <strong id="quizScore">0</strong></span>
+          <span>Score <strong id="quizScore">0</strong></span>
         </div>
         <h2 id="quizQuestion" class="quiz-q"></h2>
         <div id="quizOptions" class="quiz-options"></div>
         <p id="quizFeedback" class="feedback"></p>
         <div class="row center-row">
-          <button id="btnNextQ" class="btn" disabled>Next</button>
-          <button id="btnRestartQuiz" class="btn secondary">Restart quiz</button>
+          <button id="btnNextQ" class="btn-3d blue" disabled>Next</button>
+          <button id="btnRestartQuiz" class="btn-3d ghost">Restart quiz</button>
         </div>
         <div id="quizResult" class="result" hidden></div>
       </div>
@@ -120,27 +143,27 @@
 
     <!-- Speed review -->
     <section id="view-speed" class="view">
-      <div class="panel glass center">
+      <div class="card center">
         <div class="row between wide">
-          <span>Time left: <strong id="speedTime">60</strong>s</span>
-          <span>Correct: <strong id="speedScore">0</strong> &middot; Wrong: <strong id="speedWrong">0</strong></span>
+          <span>Time <strong id="speedTime">60</strong>s</span>
+          <span>✅ <strong id="speedScore">0</strong> &middot; ❌ <strong id="speedWrong">0</strong></span>
         </div>
         <div class="progress"><div id="speedBar" class="progress-bar"></div></div>
         <div class="row center-row">
-          <label>Duration
+          <label class="label">Duration
             <select id="speedDuration">
               <option value="30">30 sec</option>
               <option value="60" selected>60 sec</option>
               <option value="120">2 min</option>
             </select>
           </label>
-          <button id="btnSpeedStart" class="btn">Start</button>
-          <button id="btnSpeedStop" class="btn danger" disabled>Stop</button>
+          <button id="btnSpeedStart" class="btn-3d green">Start</button>
+          <button id="btnSpeedStop" class="btn-3d red" disabled>Stop</button>
         </div>
         <h2 id="speedPrompt" class="quiz-q">Press Start, then type the answer to each card.</h2>
-        <form id="speedForm" class="speed-form">
+        <form id="speedForm" class="row speed-form">
           <input id="speedInput" type="text" placeholder="Type the definition..." autocomplete="off" disabled>
-          <button type="submit" class="btn" disabled id="btnSpeedSubmit">Check</button>
+          <button type="submit" class="btn-3d green" disabled id="btnSpeedSubmit">Check</button>
         </form>
         <p id="speedFeedback" class="feedback"></p>
         <div id="speedResult" class="result" hidden></div>
@@ -148,8 +171,12 @@
     </section>
   </main>
 
+  <div id="toast" class="toast" hidden></div>
+
   <script src="js/storage.js"></script>
   <script src="js/parser.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/gamify.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/builder.js"></script>
