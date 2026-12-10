@@ -3,39 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Browser Productivity Toolkit</title>
+  <title>Smart Study &amp; Coding Studio</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#6366f1; }
+    :root { --bg:#0b0f19; --card:#161e31; --text:#f1f5f9; --muted:#9aa6bd; --accent:#1cb0f6; --green:#58cc02; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:40px 20px; }
-    h1 { text-align:center; margin:0 0 8px; }
+    body {
+      margin:0; min-height:100vh; padding:48px 20px; color:var(--text);
+      font-family: 'Nunito', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-weight:700;
+      background: linear-gradient(180deg, #0b0f19 0%, #131a2b 100%);
+    }
+    h1 { text-align:center; margin:0 0 8px; font-weight:900; }
     p.lead { text-align:center; color:var(--muted); margin:0 0 36px; }
-    .grid { display:grid; gap:20px; max-width:1000px; margin:0 auto; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    a.tile { display:block; background:var(--card); border-radius:16px; padding:28px; text-decoration:none; color:inherit; border:1px solid #334155; transition: transform .15s, border-color .15s; }
-    a.tile:hover { transform: translateY(-4px); border-color: var(--accent); }
-    a.tile h2 { margin:0 0 10px; color:#fff; font-size:1.3rem; }
-    a.tile p { margin:0; color:var(--muted); line-height:1.5; font-size:.95rem; }
-    .badge { display:inline-block; margin-top:14px; font-size:.75rem; background:#312e81; color:#c7d2fe; padding:4px 10px; border-radius:999px; }
+    .grid { display:grid; gap:20px; max-width:620px; margin:0 auto; }
+    a.tile {
+      display:block; background:var(--card); border-radius:16px; padding:28px; text-decoration:none; color:inherit;
+      border:1px solid rgba(255,255,255,.09); box-shadow:0 10px 30px rgba(0,0,0,.45);
+      border-bottom:4px solid #0a0f1c; transition: transform .12s, border-color .2s, box-shadow .2s;
+    }
+    a.tile:hover { border-color: var(--accent); box-shadow: 0 0 18px rgba(28,176,246,.45); }
+    a.tile:active { transform: translateY(2px); border-bottom-width:2px; }
+    a.tile h2 { margin:0 0 10px; color:#fff; font-size:1.4rem; font-weight:900; }
+    a.tile p { margin:0; color:var(--muted); line-height:1.5; font-size:.98rem; }
+    .badge { display:inline-block; margin-top:14px; font-size:.78rem; background:rgba(88,204,2,.18); color:#a7f070; padding:4px 10px; border-radius:999px; }
   </style>
 </head>
 <body>
-  <h1>Browser Productivity Toolkit</h1>
-  <p class="lead">Three free tools. No logins, no API keys, everything saved in your browser.</p>
+  <h1>Smart Study &amp; Coding Studio</h1>
+  <p class="lead">Flashcards, quizzes and exam drills for school, university and coding. No logins needed, everything saves in your browser.</p>
   <div class="grid">
     <a class="tile" href="flashcards/index.html">
-      <h2>Smart Study &amp; Flashcard Studio</h2>
-      <p>Paste notes, build flip-card decks, quiz yourself with smart distractors, and run timed speed reviews. Share decks as JSON.</p>
-      <span class="badge">Study</span>
-    </a>
-    <a class="tile" href="expense-splitter/index.html">
-      <h2>Smart Group Expense Splitter</h2>
-      <p>Track who paid what, split items selectively, and get the fewest possible payments to settle up. Copy a WhatsApp summary.</p>
-      <span class="badge">Finance</span>
-    </a>
-    <a class="tile" href="invoice/index.html">
-      <h2>Freelance Invoice &amp; Receipt Generator</h2>
-      <p>Live split-screen invoice editor with three themes, logo upload, tax and discount, and a clean A4 print / PDF output.</p>
-      <span class="badge">Business</span>
+      <h2>Open the Studio</h2>
+      <p>Pick a subject, load a starter deck, paste notes or code snippets, then study with flip cards, a multiple-choice quiz and a timed exam drill. Earn XP and keep your streak alive.</p>
+      <span class="badge">School &middot; University &middot; Coding</span>
     </a>
   </div>
 </body>

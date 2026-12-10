@@ -1,7 +1,7 @@
 // Storage helpers. All data is saved under a key scoped to the signed-in account
-// (email or guest), so each person's decks, streak and XP stay separate.
+// (email or guest), so each person's subjects, decks, streak and XP stay separate.
 const Store = (() => {
-  const BASE = 'cardstudio.v2';
+  const BASE = 'cardstudio.v3';
   const ACCOUNT_KEY = 'cardstudio.account.v2';
 
   function getAccount() {
@@ -27,7 +27,7 @@ const Store = (() => {
       }
     },
     save(decks) {
-      localStorage.setItem(scopedKey('decks'), JSON.stringify(decks));
+      try { localStorage.setItem(scopedKey('decks'), JSON.stringify(decks)); } catch (e) {}
     },
     getActiveId() {
       return localStorage.getItem(scopedKey('activeDeck'));
@@ -36,7 +36,7 @@ const Store = (() => {
       if (id) localStorage.setItem(scopedKey('activeDeck'), id);
       else localStorage.removeItem(scopedKey('activeDeck'));
     },
-    // Generic per-account key/value (used by gamification: xp, streak)
+    // Generic per-account key/value (used by gamification: xp, streak, subjects)
     getJSON(suffix, fallback) {
       try {
         const raw = localStorage.getItem(scopedKey(suffix));

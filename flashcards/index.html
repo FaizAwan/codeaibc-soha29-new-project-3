@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Study &amp; Flashcard Studio</title>
+  <title>Smart Study &amp; Coding Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
   </div>
 
   <header class="topbar">
-    <a href="../index.html" class="back">&larr; Toolkit</a>
+    <a href="../index.html" class="back">&larr; Home</a>
     <div class="brand">Study Studio</div>
     <div class="header-tools">
       <div class="stat streak" title="Daily streak"><span>🔥</span><strong id="streakCount">0</strong></div>
@@ -61,34 +61,62 @@
     <button class="tab active" data-view="builder" role="tab">Build</button>
     <button class="tab" data-view="flip" role="tab">Flip</button>
     <button class="tab" data-view="quiz" role="tab">Quiz</button>
-    <button class="tab" data-view="speed" role="tab">Speed</button>
+    <button class="tab" data-view="speed" role="tab">Exam Drill</button>
   </nav>
 
   <main>
-    <!-- Deck Builder -->
+    <!-- Subject, level and deck builder -->
     <section id="view-builder" class="view active">
       <div class="card">
         <div class="mascot-row">
           <div class="mascot" id="mascot" aria-hidden="true">🦉</div>
           <div>
-            <h2>Create or import a deck</h2>
-            <p class="muted">Paste your notes and we will turn them into cards for you.</p>
+            <h2>Choose your subject</h2>
+            <p class="muted">Pick a level and subject, load a starter deck, or create your own.</p>
           </div>
         </div>
+
         <div class="row">
-          <select id="deckSelect" aria-label="Choose deck"></select>
-          <input id="deckName" type="text" placeholder="Deck name (e.g. Cell Biology)">
+          <label class="label grow">Study level
+            <select id="levelSelect" aria-label="Study level">
+              <option value="all">All levels</option>
+              <option value="School">School</option>
+              <option value="High School">High School</option>
+              <option value="University">University</option>
+              <option value="Coding / Tech">Coding / Tech</option>
+            </select>
+          </label>
+          <label class="label grow">Subject / course
+            <select id="subjectSelect" aria-label="Subject"></select>
+          </label>
         </div>
+
+        <div class="row">
+          <select id="deckSelect" aria-label="Choose deck" class="grow"></select>
+        </div>
+        <div class="row">
+          <input id="deckName" type="text" placeholder="Deck name (e.g. Cell Biology)" aria-label="Deck name">
+          <input id="deckSubject" type="text" list="subjectList" placeholder="Subject (e.g. Calculus)" aria-label="Deck subject">
+          <datalist id="subjectList"></datalist>
+          <select id="deckLevel" aria-label="Deck level">
+            <option>School</option>
+            <option>High School</option>
+            <option>University</option>
+            <option selected>Coding / Tech</option>
+          </select>
+        </div>
+
         <div class="row">
           <button id="btnNewDeck" class="btn-3d blue">New empty deck</button>
-          <button id="btnSample" class="btn-3d ghost">Load sample deck</button>
+          <button id="btnStarter" class="btn-3d gold">Load starter deck</button>
           <button id="btnDeleteDeck" class="btn-3d red">Delete deck</button>
         </div>
-        <label for="notesInput" class="label">Paste messy notes (one card per line). Accepted: <code>Term - Definition</code>, <code>Question? Answer</code>, or <code>Term: Definition</code>.</label>
-        <textarea id="notesInput" rows="6" placeholder="Mitochondria - Powerhouse of the cell&#10;What is a variable? A named storage location&#10;Photosynthesis: Process plants use to make food from light"></textarea>
+
+        <label for="notesInput" class="label">Paste lecture notes or code (one card per line). Accepted: <code>Term - Definition</code>, <code>Question? Answer</code>, or <code>Term: Definition</code>.</label>
+        <textarea id="notesInput" rows="6" placeholder="Mitochondria - Powerhouse of the cell&#10;What does len() return? The number of items&#10;Photosynthesis: Process plants use to make food from light"></textarea>
         <div class="row">
           <button id="btnParse" class="btn-3d green">Auto-split into cards</button>
-          <button id="btnExport" class="btn-3d ghost">Export JSON</button>
+          <button id="btnExport" class="btn-3d ghost">Export Deck (JSON)</button>
           <label class="btn-3d ghost file-btn">Import Deck
             <input id="importFile" type="file" accept="application/json,.json" hidden>
           </label>
@@ -99,12 +127,22 @@
         <div class="row between">
           <h2>Cards <span id="cardCount" class="muted"></span></h2>
         </div>
-        <form id="cardForm" class="row">
-          <input id="fTerm" type="text" placeholder="Front (term / question)" required>
-          <input id="fDef" type="text" placeholder="Back (definition / answer)" required>
+        <form id="cardForm" class="card-form">
+          <div class="row">
+            <input id="fTerm" type="text" placeholder="Front (term / question)" required>
+            <input id="fDef" type="text" placeholder="Back (definition / answer)" required>
+          </div>
+          <textarea id="fCode" rows="4" class="code-input" placeholder="Code snippet (optional). Indentation is kept." hidden></textarea>
           <input id="fId" type="hidden">
-          <button type="submit" class="btn-3d green" id="btnSaveCard">Add card</button>
-          <button type="button" class="btn-3d ghost" id="btnCancelEdit" hidden>Cancel</button>
+          <div class="row between">
+            <label class="toggle-line">
+              <input id="fIsCode" type="checkbox"> <span>Code block</span>
+            </label>
+            <div class="row">
+              <button type="submit" class="btn-3d green" id="btnSaveCard">Add card</button>
+              <button type="button" class="btn-3d ghost" id="btnCancelEdit" hidden>Cancel</button>
+            </div>
+          </div>
         </form>
         <ul id="cardList" class="card-list"></ul>
       </div>
@@ -114,27 +152,28 @@
     <section id="view-flip" class="view">
       <div class="card center">
         <div class="stats">
-          <span>Known <strong id="knownCount">0</strong></span>
-          <span>Learning <strong id="learningCount">0</strong></span>
+          <span>Mastered <strong id="knownCount">0</strong></span>
+          <span>Still learning <strong id="learningCount">0</strong></span>
           <span>Left <strong id="remainCount">0</strong></span>
         </div>
         <div class="flip-scene" id="flipScene">
           <div class="flip-card" id="flipCard">
-            <div class="face front"><span class="label">Tap to flip</span><p id="frontText"></p></div>
-            <div class="face back"><span class="label">Answer</span><p id="backText"></p></div>
+            <div class="face front"><span class="label">Tap or press Space to flip</span><p id="frontText"></p><pre id="frontCode" class="code-block" hidden></pre></div>
+            <div class="face back"><span class="label">Answer</span><p id="backText"></p><pre id="backCode" class="code-block" hidden></pre></div>
           </div>
         </div>
+        <p class="muted small">Keys: <code>Space</code> flip &middot; <code>&larr;</code> still learning &middot; <code>&rarr;</code> mastered</p>
         <div class="row center-row">
-          <button id="btnLearning" class="btn-3d red">Still learning</button>
-          <button id="btnKnow" class="btn-3d green">Know it</button>
+          <button id="btnLearning" class="btn-3d red">Still Learning</button>
+          <button id="btnKnow" class="btn-3d green">Mastered (+10 XP)</button>
           <button id="btnRestartFlip" class="btn-3d ghost">Reset</button>
         </div>
         <p id="flipDone" class="muted" hidden>Deck complete! Nice work.</p>
-        <button id="btnReviewLearning" class="btn-3d blue" hidden>Review "Still learning" cards</button>
+        <button id="btnReviewLearning" class="btn-3d blue" hidden>Review "Still Learning" cards</button>
       </div>
     </section>
 
-    <!-- Quiz -->
+    <!-- Multiple choice quiz -->
     <section id="view-quiz" class="view">
       <div class="card center">
         <div class="row between wide">
@@ -142,6 +181,7 @@
           <span>Score <strong id="quizScore">0</strong></span>
         </div>
         <h2 id="quizQuestion" class="quiz-q"></h2>
+        <pre id="quizCode" class="code-block" hidden></pre>
         <div id="quizOptions" class="quiz-options"></div>
         <p id="quizFeedback" class="feedback"></p>
         <div class="row center-row">
@@ -149,10 +189,11 @@
           <button id="btnRestartQuiz" class="btn-3d ghost">Restart quiz</button>
         </div>
         <div id="quizResult" class="result" hidden></div>
+        <div id="quizReview" class="review" hidden></div>
       </div>
     </section>
 
-    <!-- Speed review -->
+    <!-- Timed exam drill -->
     <section id="view-speed" class="view">
       <div class="card center">
         <div class="row between wide">
@@ -168,12 +209,13 @@
               <option value="120">2 min</option>
             </select>
           </label>
-          <button id="btnSpeedStart" class="btn-3d green">Start</button>
+          <button id="btnSpeedStart" class="btn-3d green">Start drill</button>
           <button id="btnSpeedStop" class="btn-3d red" disabled>Stop</button>
         </div>
         <h2 id="speedPrompt" class="quiz-q">Press Start, then type the answer to each card.</h2>
+        <pre id="speedCode" class="code-block" hidden></pre>
         <form id="speedForm" class="row speed-form">
-          <input id="speedInput" type="text" placeholder="Type the definition..." autocomplete="off" disabled>
+          <input id="speedInput" type="text" placeholder="Type the answer..." autocomplete="off" disabled>
           <button type="submit" class="btn-3d green" disabled id="btnSpeedSubmit">Check</button>
         </form>
         <p id="speedFeedback" class="feedback"></p>
@@ -186,6 +228,7 @@
 
   <script src="js/storage.js"></script>
   <script src="js/parser.js"></script>
+  <script src="js/starters.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/account.js"></script>
   <script src="js/gamify.js"></script>
