@@ -1,55 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CareFlow - Clinic Management System (SaaS)</title>
-<link rel="stylesheet" href="css/stylex.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Productivity Toolkit</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#6366f1; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:40px 20px; }
+    h1 { text-align:center; margin:0 0 8px; }
+    p.lead { text-align:center; color:var(--muted); margin:0 0 36px; }
+    .grid { display:grid; gap:20px; max-width:1000px; margin:0 auto; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    a.tile { display:block; background:var(--card); border-radius:16px; padding:28px; text-decoration:none; color:inherit; border:1px solid #334155; transition: transform .15s, border-color .15s; }
+    a.tile:hover { transform: translateY(-4px); border-color: var(--accent); }
+    a.tile h2 { margin:0 0 10px; color:#fff; font-size:1.3rem; }
+    a.tile p { margin:0; color:var(--muted); line-height:1.5; font-size:.95rem; }
+    .badge { display:inline-block; margin-top:14px; font-size:.75rem; background:#312e81; color:#c7d2fe; padding:4px 10px; border-radius:999px; }
+  </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="nav">
-    <a class="brand" href="index.html">🏥 CareFlow CMS</a>
-    <button class="btn btn-outline btn-sm menu-btn" id="public-menu">☰ Menu</button>
-    <nav class="nav-links" id="public-links">
-      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-      <a href="features.html">Features</a>
-      <a href="services.html">Services</a>
-      <a href="contact.html">Contact Us</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="btn btn-outline btn-sm" href="login.html">Login</a>
-      <a class="btn btn-sm" href="signup.html">Sign Up</a>
-    </div>
-  </div>
-</header>
-
-<section class="hero">
-  <h1>Run your clinic smarter, from one place</h1>
-  <p>Appointments with tokens, patient history, prescriptions and bills, for receptionists, doctors and patients. Start for just PKR 6,000 per month.</p>
-  <a class="btn" href="signup.html">Start Free Setup</a>
-  <a class="btn btn-outline" href="features.html" style="margin-left:8px">See Features</a>
-</section>
-
-<section class="container">
-  <div class="section-title"><h2>Why clinics choose CareFlow</h2><p>Simple tools that save time at the front desk and in the consultation room.</p></div>
+  <h1>Browser Productivity Toolkit</h1>
+  <p class="lead">Three free tools. No logins, no API keys, everything saved in your browser.</p>
   <div class="grid">
-    <div class="card"><div class="icon">🎫</div><h3>Smart Tokens</h3><p>Queue numbers and slots that can never be double booked.</p></div>
-    <div class="card"><div class="icon">📋</div><h3>Patient History</h3><p>Every visit, diagnosis and prescription in one timeline.</p></div>
-    <div class="card"><div class="icon">💳</div><h3>Easy Billing</h3><p>Bills and payments with printable reports.</p></div>
-    <div class="card"><div class="icon">🔒</div><h3>Private & Secure</h3><p>Each clinic sees only its own data.</p></div>
+    <a class="tile" href="flashcards/index.html">
+      <h2>Smart Study &amp; Flashcard Studio</h2>
+      <p>Paste notes, build flip-card decks, quiz yourself with smart distractors, and run timed speed reviews. Share decks as JSON.</p>
+      <span class="badge">Study</span>
+    </a>
+    <a class="tile" href="expense-splitter/index.html">
+      <h2>Smart Group Expense Splitter</h2>
+      <p>Track who paid what, split items selectively, and get the fewest possible payments to settle up. Copy a WhatsApp summary.</p>
+      <span class="badge">Finance</span>
+    </a>
+    <a class="tile" href="invoice/index.html">
+      <h2>Freelance Invoice &amp; Receipt Generator</h2>
+      <p>Live split-screen invoice editor with three themes, logo upload, tax and discount, and a clean A4 print / PDF output.</p>
+      <span class="badge">Business</span>
+    </a>
   </div>
-</section>
-
-<footer class="site-footer">© 2025 CareFlow CMS · Built with HTML, CSS and JavaScript</footer>
-<script src="js/db.js"></script>
-<script src="js/api.js"></script>
-<script src="js/services/auth.js"></script>
-<script src="js/services/clinic.js"></script>
-<script src="js/services/billing.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/pwa-shared.js"></script>
-<script src="js/public.js"></script>
 </body>
 </html>
