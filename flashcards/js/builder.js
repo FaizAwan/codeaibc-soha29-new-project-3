@@ -214,9 +214,20 @@ const Builder = (() => {
     renderSelect();
   }
 
+  // Loads the starter that matches the chosen subject. If the subject has no
+  // starter, the first starter for the selected level is used instead.
+  function pickStarterId() {
+    const wanted = $('deckSubject').value.trim().toLowerCase();
+    const level = $('deckLevel').value;
+    const all = Starters.list();
+    const exact = all.find(s => s.subject.toLowerCase() === wanted);
+    if (exact) return exact.id;
+    const sameLevel = all.find(s => s.level === level);
+    return (sameLevel || all[0]).id;
+  }
+
   function loadStarter() {
-    const id = Starters.list().find(s => s.subject === $('deckSubject').value.trim())?.id || 'bio-cells';
-    const starter = Starters.build(id);
+    const starter = Starters.build(pickStarterId());
     if (!starter) return;
     const d = { id: uid(), name: starter.name, subject: starter.subject, level: starter.level, cards: starter.cards.map(toCard) };
     decks.push(d);
