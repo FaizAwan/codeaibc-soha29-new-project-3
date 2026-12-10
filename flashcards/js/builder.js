@@ -1,40 +1,41 @@
-// Deck Builder: create, edit, delete cards and decks, import/export JSON.
+// Deck Builder: subjects and levels, cards (with code blocks), decks, import/export JSON.
 const Builder = (() => {
   let decks = [];
   let activeId = null;
   let editingCardId = null;
   let onChange = () => {};
+  let levelFilter = 'all';
+  let subjectFilter = '';
 
-  const SAMPLE = {
-    name: 'Sample: Biology & Coding Basics',
-    cards: [
-      { id: uid(), term: 'Mitochondria', definition: 'Organelle that produces most of the cell\'s ATP energy' },
-      { id: uid(), term: 'Nucleus', definition: 'Membrane-bound organelle holding the cell\'s DNA' },
-      { id: uid(), term: 'Ribosome', definition: 'Structure where proteins are synthesized from mRNA' },
-      { id: uid(), term: 'Photosynthesis', definition: 'Process plants use to convert light, water and CO2 into glucose' },
-      { id: uid(), term: 'Osmosis', definition: 'Movement of water across a membrane from low to high solute concentration' },
-      { id: uid(), term: 'What is a variable?', definition: 'A named container that stores a value that can change' },
-      { id: uid(), term: 'What is a function?', definition: 'A reusable block of code that performs a specific task' },
-      { id: uid(), term: 'What does DOM stand for?', definition: 'Document Object Model' },
-      { id: uid(), term: 'What is recursion?', definition: 'A function that calls itself to solve a smaller version of the problem' },
-      { id: uid(), term: 'Binary search - time complexity', definition: 'O(log n)' }
-    ]
-  };
+  const $ = id => document.getElementById(id);
 
   function init(callback) {
-    onChange = callback;
+    onChange = callback || (() => {});
     decks = Store.load();
     if (!decks.length) {
-      decks.push({ id: uid(), name: SAMPLE.name, cards: SAMPLE.cards.map(c => ({ ...c, status: null })) });
+      const starter = Starters.build('bio-cells');
+      decks.push({ id: uid(), name: starter.name, subject: starter.subject, level: starter.level, cards: starter.cards.map(toCard) });
       persist();
     }
     activeId = Store.getActiveId();
     if (!decks.find(d => d.id === activeId)) activeId = decks[0].id;
     Store.setActiveId(activeId);
+    refreshSubjectOptions();
     renderSelect();
     renderDeckFields();
     renderCards();
     onChange(getActive());
+  }
+
+  function toCard(c) {
+    return {
+      id: uid(),
+      term: c.term,
+      definition: c.definition,
+      code: c.code || '',
+      isCode: !!(c.isCode || c.code),
+      status: null
+    };
   }
 
   function persist() { Store.save(decks); }
@@ -49,13 +50,51 @@ const Builder = (() => {
     onChange(getActive());
   }
 
-  function renderSelect() {
-    const sel = document.getElementById('deckSelect');
+  // Keeps the subject dropdown and the datalist of subjects in sync with decks and levels.
+  function refreshSubjectOptions() {
+    const sel = $('subjectSelect');
+    const subjects = [...new Set(decks.map(d => d.subject).filter(Boolean))].sort();
+    const starterSubjects = Starters.subjects(levelFilter);
+    const all = [...new Set([...subjects, ...(levelFilter === 'all' ? [] : starterSubjects)])].sort();
     sel.innerHTML = '';
-    decks.forEach(d => {
+    const any = document.createElement('option');
+    any.value = '';
+    any.textContent = 'All subjects';
+    sel.appendChild(any);
+    all.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s;
+      o.textContent = s;
+      if (s === subjectFilter) o.selected = true;
+      sel.appendChild(o);
+    });
+    const dl = $('subjectList');
+    dl.innerHTML = '';
+    [...new Set([...subjects, ...Starters.subjects('all')])].sort().forEach(s => {
+      const o = document.createElement('option');
+      o.value = s;
+      dl.appendChild(o);
+    });
+  }
+
+  function visibleDecks() {
+    return decks.filter(d =>
+      (levelFilter === 'all' || d.level === levelFilter) &&
+      (!subjectFilter || d.subject === subjectFilter)
+    );
+  }
+
+  function renderSelect() {
+    const sel = $('deckSelect');
+    sel.innerHTML = '';
+    let list = visibleDecks();
+    // Always keep the active deck visible even if filtered out.
+    const active = getActive();
+    if (active && !list.includes(active)) list = [active, ...list];
+    list.forEach(d => {
       const o = document.createElement('option');
       o.value = d.id;
-      o.textContent = `${d.name} (${d.cards.length})`;
+      o.textContent = `${d.name} · ${d.subject || 'General'} (${d.cards.length})`;
       if (d.id === activeId) o.selected = true;
       sel.appendChild(o);
     });
@@ -63,13 +102,15 @@ const Builder = (() => {
 
   function renderDeckFields() {
     const deck = getActive();
-    document.getElementById('deckName').value = deck ? deck.name : '';
+    $('deckName').value = deck ? deck.name : '';
+    $('deckSubject').value = deck ? (deck.subject || '') : '';
+    $('deckLevel').value = deck ? (deck.level || 'Coding / Tech') : 'Coding / Tech';
   }
 
   function renderCards() {
     const deck = getActive();
-    const list = document.getElementById('cardList');
-    const count = document.getElementById('cardCount');
+    const list = $('cardList');
+    const count = $('cardCount');
     list.innerHTML = '';
     if (!deck) { count.textContent = ''; return; }
     count.textContent = `(${deck.cards.length})`;
@@ -77,18 +118,30 @@ const Builder = (() => {
     deck.cards.forEach(card => {
       const li = document.createElement('li');
       li.innerHTML = `
-        <div class="txt"><div class="term"></div><div class="def"></div></div>
+        <div class="txt"><div class="term"></div><div class="def"></div><div class="tags"></div></div>
         <button data-act="edit">Edit</button>
         <button data-act="del">Delete</button>`;
       li.querySelector('.term').textContent = card.term;
       li.querySelector('.def').textContent = card.definition;
+      const tags = li.querySelector('.tags');
+      if (card.isCode) {
+        const t = document.createElement('span');
+        t.className = 'tag code';
+        t.textContent = 'code';
+        tags.appendChild(t);
+      }
       li.querySelector('[data-act="edit"]').onclick = () => startEdit(card.id);
       li.querySelector('[data-act="del"]').onclick = () => deleteCard(card.id);
       list.appendChild(li);
     });
     if (!deck.cards.length) {
-      list.innerHTML = '<li class="muted">No cards yet. Paste notes above or add one below.</li>';
+      list.innerHTML = '<li class="muted">No cards yet. Paste notes above, load a starter deck, or add one below.</li>';
     }
+  }
+
+  function syncCodeToggle() {
+    const on = $('fIsCode').checked;
+    $('fCode').hidden = !on;
   }
 
   function startEdit(cardId) {
@@ -96,35 +149,43 @@ const Builder = (() => {
     const card = deck.cards.find(c => c.id === cardId);
     if (!card) return;
     editingCardId = cardId;
-    document.getElementById('fTerm').value = card.term;
-    document.getElementById('fDef').value = card.definition;
-    document.getElementById('fId').value = cardId;
-    document.getElementById('btnSaveCard').textContent = 'Save changes';
-    document.getElementById('btnCancelEdit').hidden = false;
-    document.getElementById('fTerm').focus();
+    $('fTerm').value = card.term;
+    $('fDef').value = card.definition;
+    $('fCode').value = card.code || '';
+    $('fIsCode').checked = !!card.isCode;
+    syncCodeToggle();
+    $('fId').value = cardId;
+    $('btnSaveCard').textContent = 'Save changes';
+    $('btnCancelEdit').hidden = false;
+    $('fTerm').focus();
   }
 
   function cancelEdit() {
     editingCardId = null;
-    document.getElementById('cardForm').reset();
-    document.getElementById('fId').value = '';
-    document.getElementById('btnSaveCard').textContent = 'Add card';
-    document.getElementById('btnCancelEdit').hidden = true;
+    $('cardForm').reset();
+    $('fId').value = '';
+    $('btnSaveCard').textContent = 'Add card';
+    $('btnCancelEdit').hidden = true;
+    syncCodeToggle();
   }
 
   function saveCardFromForm(e) {
     e.preventDefault();
     const deck = getActive();
     if (!deck) return;
-    const term = document.getElementById('fTerm').value.trim();
-    const definition = document.getElementById('fDef').value.trim();
+    const term = $('fTerm').value.trim();
+    const definition = $('fDef').value.trim();
+    const isCode = $('fIsCode').checked;
+    // Code is kept with its indentation (no trim on the code body).
+    const code = isCode ? $('fCode').value.replace(/\s+$/, '') : '';
     if (!term || !definition) return;
 
     if (editingCardId) {
       const card = deck.cards.find(c => c.id === editingCardId);
-      if (card) { card.term = term; card.definition = definition; }
+      if (card) Object.assign(card, { term, definition, code, isCode });
     } else {
-      deck.cards.push({ id: uid(), term, definition, status: null });
+      deck.cards.push({ id: uid(), term, definition, code, isCode, status: null });
+      Gamify.reward('addCard', $('btnSaveCard'));
     }
     persist();
     cancelEdit();
@@ -143,21 +204,38 @@ const Builder = (() => {
   }
 
   function newDeck() {
-    const d = { id: uid(), name: 'Untitled deck', cards: [] };
+    const subject = $('deckSubject').value.trim() || 'General';
+    const level = $('deckLevel').value;
+    const d = { id: uid(), name: 'Untitled deck', subject, level, cards: [] };
     decks.push(d);
     persist();
+    refreshSubjectOptions();
     setActive(d.id);
     renderSelect();
   }
 
+  function loadStarter() {
+    const id = Starters.list().find(s => s.subject === $('deckSubject').value.trim())?.id || 'bio-cells';
+    const starter = Starters.build(id);
+    if (!starter) return;
+    const d = { id: uid(), name: starter.name, subject: starter.subject, level: starter.level, cards: starter.cards.map(toCard) };
+    decks.push(d);
+    persist();
+    refreshSubjectOptions();
+    setActive(d.id);
+    renderSelect();
+    Gamify.toast(`Loaded "${d.name}" (${d.cards.length} cards)`);
+  }
+
   function deleteDeck() {
     if (decks.length === 1) {
-      decks = [{ id: uid(), name: 'My deck', cards: [] }];
+      decks = [{ id: uid(), name: 'My deck', subject: 'General', level: 'Coding / Tech', cards: [] }];
     } else {
       decks = decks.filter(d => d.id !== activeId);
     }
     activeId = decks[0].id;
     persist();
+    refreshSubjectOptions();
     setActive(activeId);
     renderSelect();
   }
@@ -170,16 +248,26 @@ const Builder = (() => {
     renderSelect();
   }
 
+  function updateDeckMeta() {
+    const deck = getActive();
+    if (!deck) return;
+    deck.subject = $('deckSubject').value.trim() || 'General';
+    deck.level = $('deckLevel').value;
+    persist();
+    refreshSubjectOptions();
+    renderSelect();
+  }
+
   function parseIntoDeck() {
     const deck = getActive();
     if (!deck) return 0;
-    const text = document.getElementById('notesInput').value;
-    const found = parseNotes(text);
-    found.forEach(c => deck.cards.push({ id: uid(), term: c.term, definition: c.definition, status: null }));
+    const found = parseNotes($('notesInput').value);
+    found.forEach(c => deck.cards.push(toCard(c)));
     persist();
     renderSelect();
     renderCards();
     onChange(deck);
+    if (found.length) Gamify.reward('parse', $('btnParse'));
     return found.length;
   }
 
@@ -188,9 +276,16 @@ const Builder = (() => {
     if (!deck) return;
     const payload = {
       format: 'cardstudio-deck',
-      version: 1,
+      version: 2,
       name: deck.name,
-      cards: deck.cards.map(c => ({ term: c.term, definition: c.definition }))
+      subject: deck.subject || 'General',
+      level: deck.level || 'Coding / Tech',
+      cards: deck.cards.map(c => ({
+        term: c.term,
+        definition: c.definition,
+        code: c.isCode ? (c.code || '') : '',
+        isCode: !!c.isCode
+      }))
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -201,6 +296,7 @@ const Builder = (() => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 500);
+    Gamify.reward('deckExport', $('btnExport'));
   }
 
   function importDeckFile(file) {
@@ -212,10 +308,17 @@ const Builder = (() => {
           if (!data || !Array.isArray(data.cards)) throw new Error('Invalid deck file');
           const cards = data.cards
             .filter(c => c && c.term && c.definition)
-            .map(c => ({ id: uid(), term: String(c.term), definition: String(c.definition), status: null }));
-          const deck = { id: uid(), name: data.name || file.name.replace(/\.json$/i, ''), cards };
+            .map(c => toCard({ term: String(c.term), definition: String(c.definition), code: c.code || '', isCode: !!c.isCode }));
+          const deck = {
+            id: uid(),
+            name: data.name || file.name.replace(/\.json$/i, ''),
+            subject: data.subject || 'General',
+            level: data.level || 'Coding / Tech',
+            cards
+          };
           decks.push(deck);
           persist();
+          refreshSubjectOptions();
           setActive(deck.id);
           renderSelect();
           resolve(cards.length);
@@ -229,38 +332,46 @@ const Builder = (() => {
   }
 
   function bindEvents() {
-    document.getElementById('deckSelect').addEventListener('change', e => setActive(e.target.value));
-    document.getElementById('deckName').addEventListener('input', e => renameDeck(e.target.value));
-    document.getElementById('btnNewDeck').addEventListener('click', newDeck);
-    document.getElementById('btnDeleteDeck').addEventListener('click', () => {
-      if (confirm('Delete this deck permanently?')) deleteDeck();
-    });
-    document.getElementById('btnSample').addEventListener('click', () => {
-      const d = { id: uid(), name: SAMPLE.name, cards: SAMPLE.cards.map(c => ({ ...c, id: uid(), status: null })) };
-      decks.push(d);
-      persist();
-      setActive(d.id);
+    $('levelSelect').addEventListener('change', e => {
+      levelFilter = e.target.value;
+      subjectFilter = '';
+      refreshSubjectOptions();
       renderSelect();
     });
-    document.getElementById('btnParse').addEventListener('click', () => {
-      const n = parseIntoDeck();
-      alert(n ? `Added ${n} card(s) from your notes.` : 'No cards detected. Use "Term - Definition" or "Question? Answer" per line.');
-      if (n) document.getElementById('notesInput').value = '';
+    $('subjectSelect').addEventListener('change', e => {
+      subjectFilter = e.target.value;
+      renderSelect();
     });
-    document.getElementById('btnExport').addEventListener('click', exportDeck);
-    document.getElementById('importFile').addEventListener('change', async e => {
+    $('deckSelect').addEventListener('change', e => setActive(e.target.value));
+    $('deckName').addEventListener('input', e => renameDeck(e.target.value));
+    $('deckSubject').addEventListener('change', updateDeckMeta);
+    $('deckLevel').addEventListener('change', updateDeckMeta);
+    $('btnNewDeck').addEventListener('click', newDeck);
+    $('btnStarter').addEventListener('click', loadStarter);
+    $('btnDeleteDeck').addEventListener('click', () => {
+      if (confirm('Delete this deck permanently?')) deleteDeck();
+    });
+    $('btnParse').addEventListener('click', () => {
+      const n = parseIntoDeck();
+      Gamify.toast(n ? `Added ${n} card(s) from your notes` : 'No cards detected. Use "Term - Definition" or "Question? Answer" per line.');
+      if (n) $('notesInput').value = '';
+    });
+    $('btnExport').addEventListener('click', exportDeck);
+    $('importFile').addEventListener('change', async e => {
       const file = e.target.files[0];
       if (!file) return;
       try {
         const n = await importDeckFile(file);
-        alert(`Imported deck with ${n} card(s).`);
+        Gamify.toast(`Imported deck with ${n} card(s)`);
       } catch (err) {
-        alert('That file is not a valid deck JSON.');
+        Gamify.toast('That file is not a valid deck JSON.');
       }
       e.target.value = '';
     });
-    document.getElementById('cardForm').addEventListener('submit', saveCardFromForm);
-    document.getElementById('btnCancelEdit').addEventListener('click', cancelEdit);
+    $('fIsCode').addEventListener('change', syncCodeToggle);
+    $('cardForm').addEventListener('submit', saveCardFromForm);
+    $('btnCancelEdit').addEventListener('click', cancelEdit);
+    syncCodeToggle();
   }
 
   return { init, bindEvents, getActive, getDecks, persist, setActive, renderSelect, onStatusChange: () => {} };

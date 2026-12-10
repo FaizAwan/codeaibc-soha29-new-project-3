@@ -1,4 +1,4 @@
-// Mode 3: Timed speed review. Type the definition for the shown term before time runs out.
+// Mode 3: Timed exam drill. Type the answer for the shown term before time runs out.
 const SpeedMode = (() => {
   let deckCards = [];
   let current = null;
@@ -42,6 +42,8 @@ const SpeedMode = (() => {
   function nextCard() {
     current = deckCards[Math.floor(Math.random() * deckCards.length)];
     $('speedPrompt').textContent = current.term;
+    $('speedCode').textContent = current.isCode ? current.code : '';
+    $('speedCode').hidden = !current.isCode;
     $('speedInput').value = '';
     $('speedInput').focus();
   }
@@ -92,6 +94,7 @@ const SpeedMode = (() => {
       correct++;
       $('speedFeedback').textContent = 'Correct!';
       $('speedFeedback').className = 'feedback good';
+      Gamify.reward('quizRight', $('btnSpeedSubmit'));
     } else {
       wrong++;
       $('speedFeedback').textContent = `Answer: ${current.definition}`;
@@ -103,6 +106,8 @@ const SpeedMode = (() => {
   }
 
   function finish() {
+    if (!running && !deckCards.length) return;
+    const wasRunning = running;
     clearInterval(timer);
     running = false;
     $('speedInput').disabled = true;
@@ -112,11 +117,15 @@ const SpeedMode = (() => {
     $('speedDuration').disabled = false;
     $('speedBar').style.width = '0%';
     $('speedPrompt').textContent = "Time's up!";
+    $('speedCode').hidden = true;
     const total = correct + wrong;
     const acc = total ? Math.round((correct / total) * 100) : 0;
     const r = $('speedResult');
-    r.hidden = false;
-    r.textContent = `${correct} correct, ${wrong} wrong in ${totalTime}s. Accuracy ${acc}%.`;
+    if (wasRunning) {
+      r.hidden = false;
+      r.textContent = `${correct} correct, ${wrong} wrong in ${totalTime}s. Accuracy ${acc}%.`;
+      Gamify.reward('speedRound', r);
+    }
   }
 
   function bindEvents() {
