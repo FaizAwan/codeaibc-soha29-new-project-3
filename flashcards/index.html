@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,14 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Ambient backdrop: drifting aurora glows and floating particles -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
   <!-- Login modal: email only, plus guest mode -->
   <div id="loginModal" class="modal" hidden>
     <div class="modal-card">
@@ -31,8 +39,11 @@
     <div class="header-tools">
       <div class="stat streak" title="Daily streak"><span>🔥</span><strong id="streakCount">0</strong></div>
       <div class="stat xp" title="XP points"><span>⚡</span><strong id="xpCount">0</strong></div>
-      <button id="btnTheme" class="chip" type="button" aria-label="Toggle dark mode">
-        <span id="themeLabel">Dark mode</span>
+      <button id="btnSound" class="chip icon-chip" type="button" aria-label="Mute or unmute sound effects" aria-pressed="false" title="Sound on">
+        <span id="soundIcon" aria-hidden="true">🔊</span>
+      </button>
+      <button id="btnTheme" class="chip" type="button" aria-label="Toggle light mode">
+        <span id="themeLabel">Light mode</span>
       </button>
       <div id="accountBox" class="account">
         <span id="accountEmail" class="email-badge">Guest</span>
@@ -175,6 +186,7 @@
 
   <script src="js/storage.js"></script>
   <script src="js/parser.js"></script>
+  <script src="js/sound.js"></script>
   <script src="js/account.js"></script>
   <script src="js/gamify.js"></script>
   <script src="js/theme.js"></script>

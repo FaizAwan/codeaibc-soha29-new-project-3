@@ -53,6 +53,7 @@ const Gamify = (() => {
     if (amount) xpPop(sourceEl, amount);
     cheer();
     if (kind === 'quizDone' || kind === 'speedRound' || kind === 'knowIt') FX.confetti(sourceEl);
+    else if (typeof Sound !== 'undefined') Sound.chime();
   }
 
   function xpPop(el, amount) {
@@ -82,6 +83,11 @@ const Gamify = (() => {
     const pct = ((index + 1) / STEPS.length) * 100;
     document.getElementById('stepFill').style.width = pct + '%';
     document.getElementById('stepLabel').textContent = STEPS[index];
+    // Finishing a step gets a chime and a small burst
+    if (typeof Sound !== 'undefined' && setStep.last !== undefined && setStep.last < index) {
+      Sound.chime();
+    }
+    setStep.last = index;
   }
 
   function toast(msg) {
