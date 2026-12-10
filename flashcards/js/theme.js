@@ -1,4 +1,4 @@
-// Light / dark mode toggle, remembered per browser.
+// Dark / light mode toggle, remembered per browser. Dark is the default.
 const Theme = (() => {
   const KEY = 'cardstudio.theme.v2';
 
@@ -15,8 +15,8 @@ const Theme = (() => {
   }
 
   function init() {
-    let saved = 'light';
-    try { saved = localStorage.getItem(KEY) || 'light'; } catch (e) {}
+    let saved = 'dark';
+    try { saved = localStorage.getItem(KEY) || 'dark'; } catch (e) {}
     apply(saved);
     const btn = document.getElementById('btnTheme');
     if (btn) btn.addEventListener('click', toggle);

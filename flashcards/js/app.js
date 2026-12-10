@@ -1,4 +1,4 @@
-// App entry: wires up account, tabs, theme, gamification and all modes.
+// App entry: wires up account, tabs, theme, sound, gamification and all modes.
 (function () {
   const TAB_STEP = { builder: 0, flip: 1, quiz: 2, speed: 3 };
 
@@ -24,6 +24,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     Theme.init();
+    Sound.bind();
     Gamify.loadState();
     Builder.bindEvents();
     FlipMode.bindEvents();
