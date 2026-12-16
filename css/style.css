@@ -1,87 +1,261 @@
-/* AniStream — design system on top of Tailwind */
 :root {
-  --bg: #09090b;
-  --surface: #121216;
-  --accent: #10b981;
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
+    --canvas-bg: #050505;
+    --panel-bg: #0F1115;
+    --border-neon: #1F2937;
+    --accent-primary: #10B981;
+    --accent-mint: #34D399;
+    --alert-crimson: #EF4444;
+    --text-primary: #E5E7EB;
+    --font-primary: 'Roboto', sans-serif;
+    --font-mono: 'Fira Code', monospace;
 }
 
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { transition: none !important; animation: none !important; }
+/* Global reset */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+html {
+    font-family: var(--font-primary);
+    color: var(--text-primary);
+    background: var(--canvas-bg);
+    line-height: 1.5;
+    font-size: clamp(14px, 1.2vw, 18px);
+}
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-body { background: var(--bg); }
-
-/* Card */
-.anime-card {
-  background: var(--surface);
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 1rem;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform .2s ease-out, box-shadow .2s ease-out, border-color .2s ease-out;
+/* HUD */
+.hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel-bg);
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border-neon);
 }
-.anime-card:hover, .anime-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: rgba(16,185,129,.5);
-  box-shadow: 0 12px 30px -10px rgba(16,185,129,.35);
-  outline: none;
+.rank-badge {
+    font-weight: 600;
+    color: var(--accent-mint);
 }
-.anime-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
-
-/* Score badge */
-.score-badge {
-  position: absolute; top: .5rem; left: .5rem;
-  background: rgba(9,9,11,.85); color: var(--accent);
-  font-weight: 800; font-size: .7rem;
-  padding: .2rem .5rem; border-radius: .5rem;
-  border: 1px solid rgba(16,185,129,.4);
+.xp-bar {
+    position: relative;
+    flex: 1;
+    height: 1.2rem;
+    margin: 0 1rem;
+    background: #1a1c1e;
+    border-radius: 0.6rem;
+    overflow: hidden;
 }
-
-/* Pills */
-.pill {
-  white-space: nowrap; padding: .5rem 1rem; border-radius: 9999px;
-  font-size: .8rem; font-weight: 600; color: var(--muted);
-  background: var(--surface); border: 1px solid rgba(255,255,255,.08);
-  transition: all .2s ease-out; cursor: pointer;
+.xp-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-primary);
+    transition: width 0.4s ease;
 }
-.pill:hover { color: var(--text); border-color: rgba(16,185,129,.5); }
-.pill.active {
-  background: var(--accent); color: #000; border-color: var(--accent);
-  box-shadow: 0 4px 16px -4px rgba(16,185,129,.5);
+.xp-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    pointer-events: none;
 }
-
-/* Episode buttons */
-.ep-btn {
-  padding: .45rem .85rem; border-radius: .6rem; font-size: .78rem; font-weight: 600;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
-  cursor: pointer; transition: all .15s ease-out; color: var(--text);
+.streak {
+    font-size: 0.9rem;
+    color: var(--accent-mint);
 }
-.ep-btn:hover { border-color: var(--accent); color: var(--accent); }
-.ep-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
-.ep-btn.watched::after { content: " ✓"; color: var(--accent); }
-.ep-btn.active.watched::after { content: " ✓"; color: #000; }
-
-/* Skeletons */
-.skeleton {
-  background: linear-gradient(90deg, #121216 25%, #1c1c22 50%, #121216 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.3s infinite;
-  border-radius: 1rem; aspect-ratio: 2/3;
+.level-selector .pill {
+    background: transparent;
+    border: 1px solid var(--border-neon);
+    color: var(--text-primary);
+    padding: 0.2rem 0.6rem;
+    margin-left: 0.4rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    transition: background 0.2s;
 }
-@keyframes shimmer { to { background-position: -200% 0; } }
-
-/* Toast */
-#toast {
-  position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-  background: var(--surface); border: 1px solid rgba(16,185,129,.5);
-  padding: .6rem 1.2rem; border-radius: 9999px; font-size: .85rem;
-  z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+.level-selector .pill.active,
+.level-selector .pill:hover {
+    background: var(--accent-primary);
 }
 
-/* Scrollbars in dark theme */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+/* Banner */
+.banner {
+    background: var(--panel-bg);
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border-neon);
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+/* Workspace Layout */
+.workspace {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+.editor-panel,
+.preview-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    border-right: 1px solid var(--border-neon);
+}
+.preview-panel {
+    border-right: none;
+}
+
+/* Story */
+.story {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    background: #111315;
+    border-bottom: 1px solid var(--border-neon);
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    background: #111315;
+}
+.tab {
+    flex: 1;
+    padding: 0.4rem;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--text-primary);
+}
+.tab.active {
+    border-color: var(--accent-primary);
+}
+
+/* Editor */
+.editor {
+    flex: 1;
+    position: relative;
+}
+#codeArea {
+    width: 100%;
+    height: 100%;
+    background: #0a0b0c;
+    color: var(--accent-mint);
+    border: none;
+    outline: none;
+    padding: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    resize: none;
+    overflow: auto;
+}
+
+/* Controls */
+.controls {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #111315;
+    border-top: 1px solid var(--border-neon);
+}
+button {
+    cursor: pointer;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.3rem;
+    font-size: 0.9rem;
+}
+.primary {
+    background: var(--accent-primary);
+    color: #000;
+}
+.secondary {
+    background: var(--accent-mint);
+    color: #000;
+}
+.danger {
+    background: var(--alert-crimson);
+    color: #000;
+}
+
+/* Preview */
+.iframe-wrapper {
+    position: relative;
+    flex: 1;
+    background: #0a0b0c;
+    border: 2px solid var(--accent-primary);
+    margin: 1rem;
+    overflow: hidden;
+}
+#previewIframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+}
+.scanlines {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.1) 2px,
+        rgba(0,0,0,0.1) 4px
+    );
+    mix-blend-mode: overlay;
+}
+.status-bar {
+    text-align: center;
+    padding: 0.3rem;
+    background: #111315;
+    border-top: 1px solid var(--border-neon);
+    font-family: var(--font-mono);
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.modal[aria-hidden="false"] {
+    display: flex;
+}
+.modal-content {
+    background: var(--panel-bg);
+    border: 2px solid var(--accent-primary);
+    padding: 1.5rem;
+    text-align: center;
+    max-width: 90%;
+}
+.modal-content h2 {
+    color: var(--accent-mint);
+    margin-bottom: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .workspace {
+        flex-direction: column;
+    }
+    .editor-panel,
+    .preview-panel {
+        height: 50vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border-neon);
+    }
+}

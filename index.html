@@ -1,127 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AniStream — Discover & Watch Official Anime Free</title>
-<meta name="description" content="AniStream: a clutter-free dark-mode hub to discover anime and watch officially licensed free episodes." />
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css" />
+    <meta charset="UTF-8">
+    <title>Mini‑Codédex: Cyber Guild</title>
+    <link rel="stylesheet" href="./css/style.css">
 </head>
-<body class="bg-[#09090b] text-[#f4f4f5] min-h-screen" style="font-family:'Plus Jakarta Sans',sans-serif">
-
-<!-- Sticky Nav -->
-<header class="sticky top-0 z-40 backdrop-blur-md bg-[#09090b]/85 border-b border-white/10">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-    <a href="#" class="flex items-center gap-2 shrink-0" aria-label="AniStream home">
-      <span class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-black font-extrabold text-lg">A</span>
-      <span class="font-extrabold text-lg tracking-tight" id="brandName">AniStream</span>
-    </a>
-    <div class="relative flex-1 min-w-[180px]">
-      <label for="searchInput" class="sr-only">Search anime</label>
-      <input id="searchInput" type="search" autocomplete="off" placeholder="Search anime…"
-        class="w-full bg-[#121216] border border-white/10 rounded-full px-4 py-2 pl-10 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60" />
-      <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    </div>
-    <span id="netStatus" class="hidden text-xs px-2 py-1 rounded-full bg-red-500/15 text-red-400"></span>
-  </div>
-</header>
-
-<main class="max-w-7xl mx-auto px-4 pb-20">
-
-  <!-- Hero Spotlight -->
-  <section id="hero" class="relative mt-6 rounded-2xl overflow-hidden border border-white/10 min-h-[280px] flex items-end" aria-label="Featured anime">
-    <div id="heroBackdrop" class="absolute inset-0 bg-cover bg-center scale-105" style="background-image:linear-gradient(rgba(9,9,11,.35),rgba(9,9,11,.95))"></div>
-    <div class="relative z-10 p-6 md:p-10 max-w-2xl">
-      <span class="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/15 text-emerald-400 px-3 py-1 rounded-full mb-3">★ Spotlight</span>
-      <h1 id="heroTitle" class="text-2xl md:text-4xl font-extrabold leading-tight">Loading spotlight…</h1>
-      <p id="heroMeta" class="text-sm text-[#a1a1aa] mt-2"></p>
-      <p id="heroSynopsis" class="text-sm text-[#a1a1aa] mt-3 line-clamp-3"></p>
-      <div class="flex flex-wrap gap-3 mt-5">
-        <button id="heroWatch" class="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition shadow-lg shadow-emerald-500/25">▶ Watch Now</button>
-        <button id="heroWatchlist" class="px-5 py-2.5 rounded-full border border-white/20 hover:border-emerald-400 hover:text-emerald-400 font-semibold text-sm transition">+ Watchlist</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Continue Watching -->
-  <section id="continueRow" class="hidden mt-8" aria-label="Continue watching">
-    <h2 class="text-lg font-bold mb-3 flex items-center gap-2">⏱ Continue Watching</h2>
-    <div id="continueGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
-  </section>
-
-  <!-- Filter Pills -->
-  <nav class="sticky top-[60px] z-30 -mx-4 px-4 py-3 bg-[#09090b]/90 backdrop-blur mt-8" aria-label="Categories">
-    <div id="pills" class="flex gap-2 overflow-x-auto pb-1"></div>
-  </nav>
-
-  <!-- Grid -->
-  <section aria-label="Anime catalog" class="mt-4">
-    <div id="grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
-    <div id="emptyState" class="hidden text-center py-16 text-[#a1a1aa]">
-      <p class="text-4xl mb-3" aria-hidden="true">🔍</p>
-      <p class="font-semibold text-white">No matches found</p>
-      <p class="text-sm mt-1">Try a different title or check your spelling.</p>
-    </div>
-  </section>
-</main>
-
-<!-- Theatre Modal -->
-<div id="modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-label="Anime player">
-  <div class="max-w-5xl mx-auto my-6 md:my-10 px-4">
-    <div class="bg-[#121216] rounded-2xl border border-white/10 overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
-        <h2 id="modalTitle" class="font-bold truncate pr-4"></h2>
-        <button id="modalClose" class="w-9 h-9 shrink-0 rounded-full hover:bg-white/10 text-xl" aria-label="Close player">✕</button>
-      </div>
-      <div class="aspect-video bg-black" id="playerHost"></div>
-      <!-- Player controls -->
-      <div class="flex flex-wrap gap-2 px-4 pt-3">
-        <button id="ccToggle" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-white/20 hover:border-emerald-400" aria-pressed="true">CC Subtitles: ON</button>
-        <button id="trailerToggle" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-white/20 hover:border-emerald-400">🎬 Watch Official Trailer</button>
-        <button id="backToEpisodes" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-500/50 text-emerald-400">← Back to Episodes</button>
-      </div>
-      <!-- Episode shelf -->
-      <div class="px-4 pt-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#a1a1aa] mb-2" id="epShelfTitle">Official Full Episodes</h3>
-        <div id="episodeShelf" class="flex flex-wrap gap-2"></div>
-      </div>
-      <!-- Custom link -->
-      <div class="px-4 pt-4">
-        <form id="customLinkForm" class="flex flex-wrap gap-2">
-          <label for="customLink" class="sr-only">Paste a YouTube video or playlist link</label>
-          <input id="customLink" type="url" placeholder="Paste any YouTube video or playlist link…"
-            class="flex-1 min-w-[200px] bg-[#09090b] border border-white/10 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/60" />
-          <button class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-bold">Load Link</button>
-        </form>
-        <p id="customLinkError" class="hidden text-xs text-red-400 mt-1"></p>
-      </div>
-      <!-- Metadata -->
-      <div class="p-4 md:p-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs mb-2">
-          <span id="modalScore" class="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-md"></span>
-          <span id="modalStudio" class="text-[#a1a1aa]"></span>
+<body>
+    <!-- Top HUD -->
+    <header class="hud">
+        <div class="rank-badge" id="rankBadge">Rank E: Trainee</div>
+        <div class="xp-bar">
+            <div class="xp-fill" id="xpFill"></div>
+            <span class="xp-text" id="xpText">XP 0 / 100</span>
         </div>
-        <div id="modalGenres" class="flex flex-wrap gap-1.5 mb-3"></div>
-        <p id="modalSynopsis" class="text-sm text-[#a1a1aa] leading-relaxed"></p>
-        <div class="flex flex-wrap gap-3 mt-4">
-          <button id="modalWatchlist" class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400 hover:text-emerald-400 text-sm font-semibold transition">+ Watchlist</button>
-          <a id="malLink" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-full border border-white/20 hover:border-white text-sm font-semibold transition">View on MAL ↗</a>
+        <div class="streak" id="streak">Combo: 0×</div>
+        <nav class="level-selector" id="levelSelector">
+            <button class="pill" data-level="1">1</button>
+            <button class="pill" data-level="2">2</button>
+            <button class="pill" data-level="3">3</button>
+            <button class="pill" data-level="4">4</button>
+            <button class="pill" data-level="5">5</button>
+        </nav>
+    </header>
+
+    <!-- Brief Banner -->
+    <section class="banner">
+        <p>Repair the corrupted cyber‑modules on the left to restore the system on the right.</p>
+        <p>Choose a level, edit the code, and hit “Execute Fix”.</p>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+        <!-- Left Panel: Editor -->
+        <section class="editor-panel">
+            <div class="story" id="story"></div>
+            <div class="tabs">
+                <button class="tab active" data-type="html">index.html</button>
+                <button class="tab" data-type="css">style.css</button>
+                <button class="tab" data-type="js">script.js</button>
+            </div>
+            <div class="editor">
+                <textarea id="codeArea" spellcheck="false"></textarea>
+            </div>
+            <div class="controls">
+                <button id="runBtn" class="primary">Execute Fix</button>
+                <button id="hintBtn" class="secondary">Decode Hint</button>
+                <button id="resetBtn" class="danger">Reset Module</button>
+            </div>
+        </section>
+
+        <!-- Right Panel: Preview -->
+        <section class="preview-panel">
+            <div class="iframe-wrapper">
+                <iframe id="previewIframe" sandbox="allow-scripts"></iframe>
+                <div class="scanlines"></div>
+            </div>
+            <div class="status-bar" id="statusBar">[STATUS: CORRUPTED]</div>
+        </section>
+    </main>
+
+    <!-- Rank‑Up Modal -->
+    <div class="modal" id="rankModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true">
+            <h2>Rank Up!</h2>
+            <p id="rankMessage"></p>
+            <button id="closeModalBtn" class="primary">Continue</button>
         </div>
-      </div>
     </div>
-  </div>
-</div>
 
-<footer class="border-t border-white/10 py-8 text-center text-sm text-[#a1a1aa]">
-  <p><span class="font-bold text-white">AniStream</span> — crafted by <span id="ownerName" class="text-emerald-400 font-semibold"></span></p>
-  <p class="text-xs mt-2">Metadata via Jikan API (MAL). All streams are official YouTube uploads by licensed distributors.</p>
-</footer>
-
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
+    <script src="./js/app.js"></script>
 </body>
 </html>
