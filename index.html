@@ -1,93 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Mini‑Codédex: Cyber Guild</title>
-    <link rel="stylesheet" href="./css/style.css">
-    <style>
-        /* Tab styling */
-        .tabs .tab {
-            background-color: #111827;               /* inactive dark obsidian */
-            color: #D1D5DB;                           /* light‑gray text */
-            border: none;
-            padding: 0.4rem 0.8rem;
-            margin-right: 0.2rem;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .tabs .tab.active {
-            background-color: #10B981;               /* neon‑emerald active */
-            color: #050505;
-        }
-        .tabs .tab:focus-visible {
-            outline: 2px solid #34D399;
-            outline-offset: 2px;
-        }
-    </style>
+<meta charset="UTF-8">
+<title>Mini‑Codédex: Cyber Guild</title>
+<link rel="stylesheet" href="./css/style.css">
+<style>
+/* Tab styling */
+.tabs .tab {
+    background-color: #111827;               /* inactive dark obsidian */
+    color: #D1D5DB;                          /* light‑gray text */
+    border: none;
+    padding: 0.4rem 0.8rem;
+    margin-right: 0.2rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+.tabs .tab.active {
+    background-color: #10B981;               /* neon‑emerald active */
+    color: #050505;
+}
+.tabs .tab:focus-visible {
+    outline: 2px solid #34D399;
+    outline-offset: 2px;
+}
+</style>
 </head>
 <body>
-    <!-- Top HUD -->
-    <header class="hud">
-        <div class="rank-badge" id="rankBadge">Rank E: Trainee</div>
-        <div class="xp-bar">
-            <div class="xp-fill" id="xpFill"></div>
-            <span class="xp-text" id="xpText">XP 0 / 100</span>
-        </div>
-        <div class="streak" id="streak">Combo: 0×</div>
-        <nav class="level-selector" id="levelSelector">
-            <button class="pill" data-level="1">1</button>
-            <button class="pill" data-level="2">2</button>
-            <button class="pill" data-level="3">3</button>
-            <button class="pill" data-level="4">4</button>
-            <button class="pill" data-level="5">5</button>
-        </nav>
-    </header>
+<!-- Top HUD -->
+<header class="hud">
+    <div class="rank-badge" id="rankBadge">Rank E: Trainee</div>
+    <div class="xp-bar">
+        <div class="xp-fill" id="xpFill"></div>
+        <span class="xp-text" id="xpText">XP 0 / 100</span>
+    </div>
+    <div class="streak" id="streak">Combo: 0×</div>
+    <nav class="level-selector" id="levelSelector">
+        <button class="pill" data-level="1">1</button>
+        <button class="pill" data-level="2">2</button>
+        <button class="pill" data-level="3">3</button>
+        <button class="pill" data-level="4">4</button>
+        <button class="pill" data-level="5">5</button>
+    </nav>
+</header>
 
-    <!-- Brief Banner -->
-    <section class="banner">
-        <p>Repair the corrupted cyber‑modules on the left to restore the system on the right.</p>
-        <p>Choose a level, edit the code, and hit “Execute Fix”.</p>
+<!-- Brief Banner -->
+<section class="banner">
+    <p>Repair the corrupted cyber‑modules on the left to restore the system on the right.</p>
+    <p>Choose a level, edit the code, and hit “Execute Fix”.</p>
+</section>
+
+<!-- Main Workspace -->
+<main class="workspace">
+    <!-- Left Panel: Editor -->
+    <section class="editor-panel">
+        <div class="story" id="story"></div>
+        <div class="tabs">
+            <button class="tab active" data-type="html">index.html</button>
+            <button class="tab" data-type="css">style.css</button>
+            <button class="tab" data-type="js">script.js</button>
+        </div>
+        <div class="editor">
+            <textarea id="codeArea" spellcheck="false"></textarea>
+        </div>
+        <div class="controls">
+            <button id="executeBtn">Execute Fix</button>
+            <button id="hintBtn">Decode Hint</button>
+            <button id="resetBtn">Reset Module</button>
+        </div>
     </section>
 
-    <!-- Main Workspace -->
-    <main class="workspace">
-        <!-- Left Panel: Editor -->
-        <section class="editor-panel">
-            <div class="story" id="story"></div>
-            <div class="tabs">
-                <button class="tab active" data-type="html">index.html</button>
-                <button class="tab" data-type="css">style.css</button>
-                <button class="tab" data-type="js">script.js</button>
-            </div>
-            <div class="editor">
-                <textarea id="codeArea" spellcheck="false"></textarea>
-            </div>
-            <div class="controls">
-                <button id="runBtn" class="primary">Execute Fix</button>
-                <button id="hintBtn" class="secondary">Decode Hint</button>
-                <button id="resetBtn" class="danger">Reset Module</button>
-            </div>
-        </section>
+    <!-- Right Panel: Preview -->
+    <section class="preview-panel">
+        <iframe id="previewIframe"></iframe>
+        <div class="status-bar" id="statusBar">[STATUS: CORRUPTED]</div>
+    </section>
+</main>
 
-        <!-- Right Panel: Preview -->
-        <section class="preview-panel">
-            <div class="iframe-wrapper">
-                <iframe id="previewIframe" sandbox="allow-scripts"></iframe>
-                <div class="scanlines"></div>
-            </div>
-            <div class="status-bar" id="statusBar">[STATUS: CORRUPTED]</div>
-        </section>
-    </main>
-
-    <!-- Rank‑Up Modal -->
-    <div class="modal" id="rankModal" aria-hidden="true">
-        <div class="modal-content" role="dialog" aria-modal="true">
-            <h2>Rank Up!</h2>
-            <p id="rankMessage"></p>
-            <button id="closeModalBtn" class="primary">Continue</button>
-        </div>
+<!-- Rank-Up Modal -->
+<div class="modal" id="rankUpModal" hidden>
+    <div class="modal-content">
+        <h2>Rank Up!</h2>
+        <p id="rankUpText">You have advanced to Rank X.</p>
+        <button id="closeModalBtn">Close</button>
     </div>
+</div>
 
-    <script src="./js/app.js"></script>
+<script src="./js/app.js"></script>
 </body>
 </html>
